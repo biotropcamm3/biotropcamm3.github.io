@@ -80,21 +80,98 @@
             border-radius: 8px;
         }
 
+        /* =============================================================== */
+        /* IMPRESSÃO ISOLADA DE ETIQUETA QR (SEMPRE 1 PÁGINA INTEIRA)      */
+        /* =============================================================== */
+        #printOnlyContainer {
+            display: none;
+        }
+
         @media print {
-            body * { visibility: hidden; }
-            #printableLabelArea, #printableLabelArea * { visibility: visible; }
-            #printableLabelArea {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                max-width: 340px;
-                margin: 0;
-                padding: 16px;
-                border: 2px solid #000 !important;
-                background: #fff !important;
-                color: #000 !important;
-                box-shadow: none !important;
+            @page {
+                size: auto;
+                margin: 8mm;
+            }
+            html, body {
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            /* Remove TUDO da página exceto o container exclusivo de impressão */
+            body > *:not(#printOnlyContainer) {
+                display: none !important;
+            }
+            #printOnlyContainer {
+                display: flex !important;
+                justify-content: center !important;
+                align-items: flex-start !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            #printOnlyContainer .print-label-card {
+                width: 82mm;
+                max-width: 100%;
+                border: 2px solid #000000 !important;
+                border-radius: 12px;
+                padding: 14px;
+                text-align: center;
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-sizing: border-box;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: avoid !important;
+            }
+            #printOnlyContainer .print-label-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 2px solid #000000;
+                padding-bottom: 6px;
+                margin-bottom: 10px;
+                font-size: 10px;
+                font-weight: 900;
+                text-transform: uppercase;
+            }
+            #printOnlyContainer .print-qr-img {
+                width: 165px !important;
+                height: 165px !important;
+                display: block !important;
+                margin: 10px auto !important;
+                object-fit: contain !important;
+            }
+            #printOnlyContainer .print-code {
+                font-size: 22px;
+                font-weight: 900;
+                letter-spacing: 1px;
+                margin: 6px 0 4px 0;
+                color: #000000;
+            }
+            #printOnlyContainer .print-name {
+                font-size: 13px;
+                font-weight: 700;
+                line-height: 1.3;
+                margin: 0 0 4px 0;
+                color: #000000;
+            }
+            #printOnlyContainer .print-specs {
+                font-size: 10px;
+                color: #333333;
+                margin: 0 0 8px 0;
+            }
+            #printOnlyContainer .print-local {
+                border-top: 1px solid #000000;
+                padding-top: 6px;
+                margin-top: 8px;
+                font-size: 11px;
+                font-weight: 800;
+                text-transform: uppercase;
+                color: #000000;
             }
         }
     </style>
@@ -380,6 +457,9 @@
                         <p class="text-xs text-stone-500 font-medium">Indicadores, compras em andamento (ME/TBI) e histórico</p>
                     </div>
                     <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                        <button onclick="window.downloadExcelTemplate()" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-biotrop-50 dark:bg-biotrop-900/30 hover:bg-biotrop-100 text-biotrop-800 dark:text-biotrop-300 px-4 py-3 rounded-xl font-bold transition shadow-sm border border-biotrop-300 dark:border-biotrop-700 text-xs sm:text-sm" title="Baixar planilha já formatada corretamente para importação">
+                            <i class="ph-bold ph-file-xls text-lg"></i> Baixar Modelo (.xlsx)
+                        </button>
                         <label class="cursor-pointer flex-1 md:flex-none flex items-center justify-center gap-2 bg-stone-100 dark:bg-dark-card hover:bg-stone-200 text-stone-700 dark:text-stone-200 px-4 py-3 rounded-xl font-bold transition shadow-sm border border-stone-200 dark:border-dark-border text-xs sm:text-sm">
                             <i class="ph-bold ph-upload-simple text-lg"></i> Importar Planilha (.xlsx)
                             <input type="file" id="excelUpload" accept=".xlsx, .xls, .csv">
@@ -616,8 +696,16 @@
                         <div class="flex gap-2.5 items-start">
                             <span class="w-5 h-5 rounded-full bg-purple-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
                             <div>
-                                <p class="font-black text-stone-900 dark:text-white">Etiquetas QR e Troca de Setor</p>
-                                <p class="text-[11px] text-stone-500 dark:text-stone-400">Clique em <i class="ph-bold ph-qr-code text-purple-600"></i> no item para imprimir a etiqueta. Para alternar entre <b>Manutenção</b> e <b>Produção</b>, basta clicar no selo amarelo no topo da tela.</p>
+                                <p class="font-black text-stone-900 dark:text-white">Padronização de Nomes (Anti-Bagunça)</p>
+                                <p class="text-[11px] text-stone-500 dark:text-stone-400">Ao cadastrar, use o <b>Padronizador de Nome</b>: escolha a peça base (ex: PARAFUSO), tipo (ALLEN), medida (M5 X20MM) e material (INOX 304). O nome é montado automaticamente no padrão da fábrica.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2.5 items-start">
+                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">5</span>
+                            <div>
+                                <p class="font-black text-stone-900 dark:text-white">Importar Excel & Etiquetas QR</p>
+                                <p class="text-[11px] text-stone-500 dark:text-stone-400">Na aba <b>Gestão</b>, baixe a <b>Planilha Modelo (.xlsx)</b> para importar vários itens de uma vez sem erro. Para imprimir a etiqueta de 1 página, clique em <i class="ph-bold ph-qr-code text-purple-600"></i> no item.</p>
                             </div>
                         </div>
                     </div>
@@ -702,6 +790,63 @@
                     </div>
                 </div>
 
+                <!-- =============================================================== -->
+                <!-- CONSTRUTOR DE NOME PADRONIZADO (ANTI-BAGUNÇA)                   -->
+                <!-- =============================================================== -->
+                <div class="mb-5 p-4 bg-amber-50/70 dark:bg-amber-900/15 border-2 border-amber-200 dark:border-amber-800/60 rounded-2xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-black uppercase text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                            <i class="ph-fill ph-magic-wand text-base text-amber-600"></i> Padronizador de Nome (Escolha ou Filtre)
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold bg-white/80 dark:bg-dark-card text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
+                                Padrão: [PEÇA] [TIPO] [MEDIDA] [MATERIAL]
+                            </span>
+                            <button type="button" onclick="window.resetNameBuilder()" class="text-[11px] font-bold text-stone-500 hover:text-red-600 underline">Limpar</button>
+                        </div>
+                    </div>
+
+                    <!-- Filtro + Seletor de Peça Base -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+                        <div class="relative">
+                            <i class="ph ph-funnel absolute left-3 top-2.5 text-amber-600 text-base"></i>
+                            <input type="text" id="stdBaseFilter" placeholder="Filtrar tipo de peça (ex: Parafuso, Relé...)" class="w-full pl-9 pr-3 py-2 bg-white dark:bg-dark-card border border-amber-300 dark:border-stone-700 rounded-xl text-xs font-bold outline-none focus:border-biotrop-500" />
+                        </div>
+                        <select id="stdBaseSelect" class="w-full p-2 bg-white dark:bg-dark-card border-2 border-amber-300 dark:border-stone-700 rounded-xl text-xs font-black text-stone-800 dark:text-white outline-none focus:border-biotrop-500">
+                            <option value="">-- 1º Escolha o Tipo de Peça --</option>
+                        </select>
+                    </div>
+
+                    <!-- Campo Extra quando escolher OUTRO (ESPECÍFICO) -->
+                    <div id="stdCustomBaseWrap" class="hidden mb-2.5">
+                        <input type="text" id="stdCustomBase" placeholder="Digite o nome base específico (ex: ACOPLAMENTO ELÁSTICO, CHUMBADOR...)" class="w-full p-2.5 bg-white dark:bg-dark-card border-2 border-biotrop-400 rounded-xl text-xs font-black uppercase outline-none" />
+                    </div>
+
+                    <!-- Campos Guiados Dinâmicos (Tipo/Formato, Medida/Bitola, Comprimento/Extra, Material) -->
+                    <div id="stdGuidedFields" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div>
+                            <label id="lblStdAttr1" class="block text-[10px] font-bold uppercase text-amber-900/80 dark:text-amber-300 mb-1">Tipo / Formato</label>
+                            <input type="text" id="stdAttr1" list="dlStdAttr1" placeholder="Ex: Sextavado, Allen" class="w-full p-2 bg-white dark:bg-dark-card border border-stone-200 dark:border-stone-700 rounded-xl text-xs font-bold uppercase outline-none focus:border-biotrop-500" />
+                            <datalist id="dlStdAttr1"></datalist>
+                        </div>
+                        <div>
+                            <label id="lblStdAttr2" class="block text-[10px] font-bold uppercase text-amber-900/80 dark:text-amber-300 mb-1">Bitola / Tensão</label>
+                            <input type="text" id="stdAttr2" list="dlStdAttr2" placeholder="Ex: M5, M8, 24V" class="w-full p-2 bg-white dark:bg-dark-card border border-stone-200 dark:border-stone-700 rounded-xl text-xs font-bold uppercase outline-none focus:border-biotrop-500" />
+                            <datalist id="dlStdAttr2"></datalist>
+                        </div>
+                        <div>
+                            <label id="lblStdAttr3" class="block text-[10px] font-bold uppercase text-amber-900/80 dark:text-amber-300 mb-1">Medida / Comp.</label>
+                            <input type="text" id="stdAttr3" list="dlStdAttr3" placeholder="Ex: X20MM, 1/4 BSP" class="w-full p-2 bg-white dark:bg-dark-card border border-stone-200 dark:border-stone-700 rounded-xl text-xs font-bold uppercase outline-none focus:border-biotrop-500" />
+                            <datalist id="dlStdAttr3"></datalist>
+                        </div>
+                        <div>
+                            <label id="lblStdAttr4" class="block text-[10px] font-bold uppercase text-amber-900/80 dark:text-amber-300 mb-1">Material / Marca</label>
+                            <input type="text" id="stdAttr4" list="dlStdAttr4" placeholder="Ex: Inox 304, WEG" class="w-full p-2 bg-white dark:bg-dark-card border border-stone-200 dark:border-stone-700 rounded-xl text-xs font-bold uppercase outline-none focus:border-biotrop-500" />
+                            <datalist id="dlStdAttr4"></datalist>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                     <div>
                         <label id="labelFormCodigo" class="block text-xs font-bold uppercase text-stone-600 dark:text-stone-300 mb-1.5">Código *</label>
@@ -709,8 +854,8 @@
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold uppercase text-stone-600 dark:text-stone-300 mb-1.5">Nome / Descrição do Item *</label>
-                        <input type="text" id="formNome" required placeholder="Ex: Álcool 70% / Transmissor de Pressão" class="w-full p-3.5 bg-stone-50 dark:bg-dark-card border-2 border-stone-200 dark:border-stone-700 rounded-xl font-medium text-stone-900 dark:text-white focus:border-biotrop-500 outline-none" />
+                        <label class="block text-xs font-bold uppercase text-stone-600 dark:text-stone-300 mb-1.5">Nome Padronizado Final * <span class="text-[10px] font-normal text-biotrop-600 normal-case">(gerado acima ou ajustável)</span></label>
+                        <input type="text" id="formNome" required placeholder="Ex: PARAFUSO ALLEN M5 X20MM INOX 304" class="w-full p-3.5 bg-biotrop-50/40 dark:bg-dark-card border-2 border-biotrop-300 dark:border-stone-700 rounded-xl font-black text-stone-900 dark:text-white focus:border-biotrop-600 outline-none uppercase" />
                     </div>
 
                     <div>
@@ -881,12 +1026,15 @@
                 <button type="button" onclick="window.downloadQRImage()" class="flex-1 py-3.5 font-bold text-biotrop-700 bg-biotrop-100 hover:bg-biotrop-200 rounded-xl transition flex items-center justify-center gap-2 text-xs">
                     <i class="ph-bold ph-download-simple text-lg"></i> Baixar PNG
                 </button>
-                <button type="button" onclick="window.print()" class="flex-1 py-3.5 font-black text-white bg-biotrop-600 hover:bg-biotrop-700 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs">
-                    <i class="ph-bold ph-printer text-lg"></i> Imprimir
+                <button type="button" onclick="window.printQRLabel()" class="flex-1 py-3.5 font-black text-white bg-biotrop-600 hover:bg-biotrop-700 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs">
+                    <i class="ph-bold ph-printer text-lg"></i> Imprimir (1 Pág.)
                 </button>
             </div>
         </div>
     </div>
+
+    <!-- Container Exclusivo e Isolado para Impressão de Etiqueta QR (1 Página Limpa) -->
+    <div id="printOnlyContainer"></div>
 
     <!-- =================================================================== -->
     <!-- LÓGICA CORE MULTI-SETOR (MANUTENÇÃO & PRODUÇÃO + ME/TBI & CICLOS)   -->
@@ -955,6 +1103,166 @@
                     'Outros': { icon: 'ph-dots-three-circle', color: 'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300', name: 'Geral / Outros' },
                 }
             }
+        };
+
+        // ===================================================================
+        // DICIONÁRIO DE PADRONIZAÇÃO DE NOMES (MANUTENÇÃO & PRODUÇÃO)
+        // ===================================================================
+        const STANDARD_CATALOG = {
+            manutencao: [
+                // Fixação
+                { base: 'PARAFUSO', cat: 'Fixação', l1: 'Cabeça / Tipo', d1: ['SEXTAVADO', 'ALLEN (CILÍNDRICO)', 'CÔNICO (CHATO)', 'PHILLIPS', 'FENDA', 'FRANCÊS', 'AUTO-BROCANTE', 'PRISIONEIRO', 'BORBOLETA'], l2: 'Rosca / Bitola', d2: ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12', 'M16', 'M20', '1/4"', '5/16"', '3/8"', '1/2"'], l3: 'Comprimento', d3: ['X10MM', 'X12MM', 'X16MM', 'X20MM', 'X25MM', 'X30MM', 'X40MM', 'X50MM', 'X60MM', 'X80MM', 'X100MM'], l4: 'Material', d4: ['INOX 304', 'INOX 316', 'AÇO CARBONO 8.8', 'ZINCADO', 'LATÃO', 'NYLON'] },
+                { base: 'PORCA', cat: 'Fixação', l1: 'Tipo', d1: ['SEXTAVADA', 'PARLOCK (TRAVANTE)', 'LISA', 'BORBOLETA', 'FLANGEADA', 'CALOTA', 'GARRA'], l2: 'Rosca / Bitola', d2: ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12', 'M16', 'M20', '1/4"', '3/8"', '1/2"'], l3: 'Passo / Extra', d3: ['ROSCA NORMAL', 'ROSCA FINA', 'BAIXA'], l4: 'Material', d4: ['INOX 304', 'INOX 316', 'ZINCADA', 'AÇO CARBONO', 'LATÃO', 'NYLON'] },
+                { base: 'ARRUELA', cat: 'Fixação', l1: 'Tipo', d1: ['LISA', 'DE PRESSÃO', 'FUNILEIRO', 'DENTADA', 'ONDULADA', 'VEDAÇÃO'], l2: 'Bitola / Diâmetro', d2: ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12', 'M16', '1/4"', '3/8"', '1/2"'], l3: 'Espessura / Extra', d3: ['FINA', 'GROSSA', 'ABA LARGA'], l4: 'Material', d4: ['INOX 304', 'INOX 316', 'ZINCADA', 'NYLON', 'BORRACHA', 'COBRE'] },
+                { base: 'BARRA ROSCADA', cat: 'Fixação', l1: 'Tipo', d1: ['ROSCA TOTAL', 'ROSCA FINA'], l2: 'Bitola', d2: ['M6', 'M8', 'M10', 'M12', 'M16', '1/4"', '3/8"', '1/2"'], l3: 'Comprimento', d3: ['1M', '3M'], l4: 'Material', d4: ['INOX 304', 'ZINCADA', 'AÇO CARBONO'] },
+                { base: 'ABRAÇADEIRA', cat: 'Fixação', l1: 'Tipo', d1: ['ROSCA SEM FIM', 'NYLON (ENFORCA GATO)', 'TIPO D', 'TIPO U', 'MANGOTE'], l2: 'Medida / Faixa', d2: ['9-13MM', '13-19MM', '19-27MM', '25-38MM', '100MM', '200MM', '300MM'], l3: 'Cor / Extra', d3: ['PRETA', 'BRANCA', 'REFORÇADA'], l4: 'Material', d4: ['INOX 304', 'NYLON', 'AÇO CARBONO'] },
+                { base: 'REBITE', cat: 'Fixação', l1: 'Tipo', d1: ['POP (REPUXO)', 'ROSCA INTERNA'], l2: 'Diâmetro', d2: ['3,2MM', '4,0MM', '4,8MM', 'M5', 'M6'], l3: 'Comprimento', d3: ['X8MM', 'X10MM', 'X12MM', 'X16MM'], l4: 'Material', d4: ['ALUMÍNIO', 'INOX', 'AÇO'] },
+                // Elétrica
+                { base: 'SINALEIRO LED', cat: 'Elétrica', l1: 'Cor', d1: ['VERDE', 'VERMELHO', 'LARANJA', 'AMARELO', 'AZUL', 'BRANCO'], l2: 'Tensão', d2: ['24VDC', '24VAC/DC', '110V', '220V'], l3: 'Diâmetro', d3: ['22MM', '16MM'], l4: 'Marca / Extra', d4: ['WEG', 'SCHNEIDER', 'METALTEX', 'COM BUZZER'] },
+                { base: 'DISJUNTOR', cat: 'Elétrica', l1: 'Polos / Curva', d1: ['MONOPOLAR CURVA C', 'BIPOLAR CURVA C', 'TRIPOLAR CURVA C', 'MOTOR (MPW)'], l2: 'Corrente', d2: ['2A', '4A', '6A', '10A', '16A', '20A', '25A', '32A', '40A', '50A', '63A'], l3: 'Capacidade', d3: ['3KA', '4.5KA', '6KA', '10KA'], l4: 'Marca', d4: ['WEG', 'SCHNEIDER', 'SIEMENS', 'ABB'] },
+                { base: 'CONTATOR', cat: 'Elétrica', l1: 'Tipo', d1: ['TRIPOLAR', 'AUXILIAR', 'MINI CONTATOR'], l2: 'Corrente / Bobina', d2: ['9A 24VDC', '12A 24VDC', '18A 24VDC', '25A 220V', '32A 220V', '40A 220V'], l3: 'Contatos Aux.', d3: ['1NA', '1NF', '1NA+1NF', '2NA+2NF'], l4: 'Marca', d4: ['WEG', 'SCHNEIDER', 'SIEMENS'] },
+                { base: 'RELÉ', cat: 'Elétrica', l1: 'Tipo', d1: ['ACOPLADOR', 'TÉRMICO', 'TEMPORIZADOR', 'ESTADO SÓLIDO (SSR)', 'FALTA DE FASE', 'SEGURANÇA'], l2: 'Tensão / Faixa', d2: ['24VDC', '220VAC', '12VDC', '1-1.6A', '4-6A'], l3: 'Contatos', d3: ['1 REV', '2 REV', '4 REV', 'NA/NF'], l4: 'Marca', d4: ['WEG', 'FINDER', 'PHOENIX', 'METALTEX'] },
+                { base: 'CABO ELÉTRICO', cat: 'Elétrica', l1: 'Tipo', d1: ['FLEXÍVEL', 'PP', 'BLINDADO (MANGA)', 'SILICONE', 'REDE CAT6'], l2: 'Bitola / Vias', d2: ['0,75MM²', '1,0MM²', '1,5MM²', '2,5MM²', '4,0MM²', '6,0MM²', '3X2,5MM²', '4X1,5MM²'], l3: 'Cor', d3: ['PRETO', 'AZUL', 'VERDE/AMARELO', 'VERMELHO', 'CINZA'], l4: 'Isolação', d4: ['750V', '1KV', 'HEPR'] },
+                { base: 'CONECTOR', cat: 'Elétrica', l1: 'Tipo', d1: ['WAGO', 'BORNE SAK', 'ENGATE M12', 'TOMADA INDUSTRIAL', 'PRENSA-CABO'], l2: 'Bitola / Vias', d2: ['2 VIAS', '3 VIAS', '5 VIAS', '2,5MM²', '4MM²', 'PG9', 'PG11', 'M20'], l3: 'Corrente / Grau', d3: ['16A', '32A', 'IP67', 'IP68'], l4: 'Marca / Material', d4: ['WAGO', 'WEIDMULLER', 'NYLON', 'LATÃO'] },
+                { base: 'BOTOEIRA', cat: 'Elétrica', l1: 'Tipo / Cor', d1: ['EMERGÊNCIA COGUMELO', 'PULSADOR VERDE', 'PULSADOR VERMELHO', 'SELETORA 2 POS', 'SELETORA 3 POS'], l2: 'Contato', d2: ['1NA', '1NF', '1NA+1NF', '2NF'], l3: 'Diâmetro', d3: ['22MM'], l4: 'Marca', d4: ['WEG', 'SCHNEIDER', 'METALTEX'] },
+                { base: 'FUSÍVEL', cat: 'Elétrica', l1: 'Tipo', d1: ['VIDRO', 'CERÂMICO', 'NH', 'DIAZED', 'ULTRA-RÁPIDO'], l2: 'Corrente', d2: ['0,5A', '1A', '2A', '4A', '6A', '10A', '16A', '20A', '32A'], l3: 'Dimensão', d3: ['5X20MM', '10X38MM', 'NH00'], l4: 'Tensão', d4: ['250V', '500V'] },
+                // Eletrônica
+                { base: 'SENSOR', cat: 'Eletrônica', l1: 'Tipo', d1: ['INDUTIVO', 'CAPACITIVO', 'ÓPTICO', 'TEMPERATURA PT100', 'PRESSÃO', 'NÍVEL', 'MAGNÉTICO'], l2: 'Saída / Sinal', d2: ['PNP NA', 'PNP NF', 'NPN NA', '4-20MA', '0-10V'], l3: 'Rosca / Alcance', d3: ['M8', 'M12', 'M18', 'M30', '2MM', '4MM', '8MM'], l4: 'Marca', d4: ['IFM', 'SICK', 'BALLUFF', 'SENSE', 'NOVUS'] },
+                { base: 'FONTE DE ALIMENTAÇÃO', cat: 'Eletrônica', l1: 'Tipo', d1: ['CHAVEADA TRILHO DIN', 'COLMEIA'], l2: 'Saída', d2: ['24VDC 2,5A', '24VDC 5A', '24VDC 10A', '12VDC 5A'], l3: 'Entrada', d3: ['BIVOLT 100-240V', '380V'], l4: 'Marca', d4: ['MEAN WELL', 'WEG', 'PHOENIX', 'SIEMENS'] },
+                { base: 'INVERSOR DE FREQUÊNCIA', cat: 'Eletrônica', l1: 'Potência', d1: ['0,5CV', '1CV', '2CV', '3CV', '5CV', '7,5CV', '10CV'], l2: 'Tensão', d2: ['220V MONO', '220V TRI', '380V TRI'], l3: 'Modelo', d3: ['CFW300', 'CFW500', 'ATV320'], l4: 'Marca', d4: ['WEG', 'SCHNEIDER', 'SIEMENS'] },
+                // Pneumática
+                { base: 'CONEXÃO PNEUMÁTICA', cat: 'Pneumática', l1: 'Formato', d1: ['RETA', 'CURVA 90° (COTOVELO)', 'CURVA CURTA', 'ESTENDIDA (L)', 'TÊ', 'LUVA (UNIÃO)', 'Y', 'REDUTOR'], l2: 'Tubo (mm)', d2: ['4MM', '6MM', '8MM', '10MM', '12MM', '16MM'], l3: 'Rosca', d3: ['X M5', 'X 1/8 BSP', 'X 1/4 BSP', 'X 3/8 BSP', 'X 1/2 BSP'], l4: 'Material', d4: ['LATÃO NIQUELADO', 'INOX 316', 'POLÍMERO'] },
+                { base: 'REGULADOR DE FLUXO', cat: 'Pneumática', l1: 'Tipo', d1: ['COTOVELO (NO ATUADOR)', 'EM LINHA'], l2: 'Tubo (mm)', d2: ['4MM', '6MM', '8MM', '10MM', '12MM'], l3: 'Rosca', d3: ['X M5', 'X 1/8 BSP', 'X 1/4 BSP', 'X 3/8 BSP', 'X 1/2 BSP'], l4: 'Marca / Material', d4: ['FESTO', 'SMC', 'PARKER', 'INOX'] },
+                { base: 'VÁLVULA', cat: 'Pneumática', l1: 'Tipo', d1: ['SOLENOIDE 5/2 VIAS', 'SOLENOIDE 3/2 VIAS', 'ESFERA', 'BORBOLETA', 'RETENÇÃO', 'PROPORCIONAL', 'ALÍVIO'], l2: 'Rosca / DN', d2: ['1/8" BSP', '1/4" BSP', '3/8" BSP', '1/2" BSP', '1"', '1.1/2"', '2"'], l3: 'Acionamento', d3: ['24VDC', '220VAC', 'MANUAL', 'PNEUMÁTICA'], l4: 'Material / Marca', d4: ['INOX 316', 'LATÃO', 'FESTO', 'SMC'] },
+                { base: 'MANGUEIRA', cat: 'Pneumática', l1: 'Tipo', d1: ['TUBO PU (POLIURETANO)', 'NYLON', 'SILICONE GRAU ALIMENTÍCIO', 'TRANÇADA', 'ESPIRAL'], l2: 'Diâmetro Ext.', d2: ['4MM', '6MM', '8MM', '10MM', '12MM', '1/2"', '3/4"', '1"'], l3: 'Cor', d3: ['AZUL', 'TRANSPARENTE', 'PRETA', 'VERMELHA'], l4: 'Pressão / Extra', d4: ['10 BAR', 'ALTA PRESSÃO', 'ATÓXICA'] },
+                { base: 'CILINDRO PNEUMÁTICO', cat: 'Pneumática', l1: 'Tipo', d1: ['DUPLA AÇÃO', 'SIMPLES AÇÃO', 'COMPACTO', 'ISO 15552', 'MINI ISO'], l2: 'Diâmetro (Ø)', d2: ['Ø16MM', 'Ø20MM', 'Ø25MM', 'Ø32MM', 'Ø40MM', 'Ø50MM', 'Ø63MM'], l3: 'Curso', d3: ['CURSO 25MM', 'CURSO 50MM', 'CURSO 100MM', 'CURSO 150MM', 'CURSO 200MM'], l4: 'Marca', d4: ['FESTO', 'SMC', 'WERK-SCHOTT', 'PARKER'] },
+                { base: 'MANÔMETRO', cat: 'Pneumática', l1: 'Tipo', d1: ['GLICERINADO', 'SECO', 'VERTICAL', 'HORIZONTAL (TRASEIRO)'], l2: 'Escala', d2: ['0-4 BAR', '0-6 BAR', '0-10 BAR', '0-16 BAR', '-1 A 0 BAR (VACUÔMETRO)'], l3: 'Rosca / Caixa', d3: ['1/4" BSP 63MM', '1/8" BSP 40MM'], l4: 'Material', d4: ['INOX', 'LATÃO'] },
+                // Mecânica
+                { base: 'ROLAMENTO', cat: 'Mecânica', l1: 'Código', d1: ['6000', '6001', '6002', '6004', '6200', '6201', '6202', '6203', '6204', '6205', '6206', '6304', '6305', 'UC204', 'UC205'], l2: 'Vedação', d2: ['2RS (BORRACHA)', 'ZZ (BLINDADO)', 'ABERTO'], l3: 'Folga / Extra', d3: ['C3', 'MANCAL UCP', 'MANCAL UCF'], l4: 'Marca / Material', d4: ['SKF', 'NSK', 'FAG', 'INOX'] },
+                { base: 'CORREIA', cat: 'Mecânica', l1: 'Perfil', d1: ['PERFIL A', 'PERFIL B', 'PERFIL 3V', 'SINCRONIZADA HTD', 'POLY-V'], l2: 'Medida / Código', d2: ['A-30', 'A-36', 'A-42', 'A-50', 'B-45', 'B-60', '5M', '8M'], l3: 'Largura / Extra', d3: ['DENTADA', 'LISA', '15MM', '25MM'], l4: 'Marca', d4: ['GATES', 'CONTINENTAL', 'OPTIBELT'] },
+                { base: 'RETENTOR', cat: 'Mecânica', l1: 'Tipo', d1: ['BRG', 'BR', 'GA', 'DUPLO LÁBIO'], l2: 'Medida (dxDxH)', d2: ['20X35X7MM', '25X42X7MM', '30X47X7MM', '35X52X7MM'], l3: 'Aplicação', d3: ['EIXO', 'BOMBA', 'REDUTOR'], l4: 'Material', d4: ['VITON', 'NBR (NITRÍLICA)', 'SILICONE'] },
+                { base: 'ANEL O-RING', cat: 'Mecânica', l1: 'Medida / Código', d1: ['OR-2012', 'OR-2018', 'OR-2114', '10X2MM', '20X3MM', '50X3MM'], l2: 'Aplicação', d2: ['VEDAÇÃO TC', 'CONEXÃO', 'BOMBA', 'FERMENTADOR'], l3: 'Grau', d3: ['SANITÁRIO', 'ALTA TEMP.'], l4: 'Material', d4: ['VITON', 'EPDM', 'SILICONE', 'NBR'] },
+                { base: 'SELO MECÂNICO', cat: 'Mecânica', l1: 'Diâmetro Eixo', d1: ['16MM', '20MM', '22MM', '25MM', '28MM', '32MM', '35MM'], l2: 'Tipo', d2: ['TIPO 21', 'MOLA ÚNICA', 'CARTUCHO'], l3: 'Bomba / Equip.', d3: ['BOMBA CENTRÍFUGA', 'AGITADOR'], l4: 'Face / Elastômero', d4: ['SILÍCIO/VITON', 'GRAFITE/EPDM'] },
+                { base: 'MOTOR ELÉTRICO', cat: 'Mecânica', l1: 'Potência / Polos', d1: ['0,5CV 4P', '1CV 4P', '2CV 4P', '3CV 4P', '5CV 4P', '7,5CV 4P'], l2: 'Tensão', d2: ['220/380V TRI', '220V MONO'], l3: 'Carcaça / Fix.', d3: ['FLANGE C-DIN', 'FLANGE FF', 'COM PÉS B3'], l4: 'Marca', d4: ['WEG W22', 'WEG IR3', 'SEW'] },
+                // Ferramentas & Consumíveis
+                { base: 'LUBRIFICANTE', cat: 'Ferramentas', l1: 'Tipo', d1: ['GRAXA GRAU ALIMENTÍCIO H1', 'ÓLEO PNEUMÁTICO ISO 32', 'DESENGRIPANTE SPRAY', 'SILICONE SPRAY', 'ÓLEO REDUTOR ISO 220'], l2: 'Embalagem', d2: ['SPRAY 300ML', 'POTE 500G', 'BALDE 1KG', 'FRASCO 1L', 'GALÃO 5L'], l3: 'Extra', d3: ['NSF H1', 'ALTA TEMPERATURA'], l4: 'Marca', d4: ['WD-40', 'MOLYGRAPH', 'KLUBER', 'LOCTITE'] },
+                { base: 'FITA', cat: 'Ferramentas', l1: 'Tipo', d1: ['ISOLANTE', 'VEDA ROSCA (TEFLON)', 'ALTA FUSÃO', 'SILVERTAPE', 'DUPLA FACE', 'DEMARCAÇÃO'], l2: 'Largura', d2: ['18MM', '19MM', '25MM', '48MM'], l3: 'Comprimento / Cor', d3: ['10M', '20M', '50M', 'PRETA', 'AMARELA'], l4: 'Marca', d4: ['3M', 'TIGRE', 'TEKBOND'] },
+                { base: 'CHAVE', cat: 'Ferramentas', l1: 'Tipo', d1: ['COMBINADA', 'ALLEN (HEXAGONAL)', 'FENDA', 'PHILLIPS', 'INGLESA', 'SOQUETE (CACHIMBO)'], l2: 'Medida', d2: ['6MM', '8MM', '10MM', '13MM', '17MM', '19MM', 'JOGO COMPLETO'], l3: 'Extra', d3: ['ISOLADA 1000V', 'CATRACA', 'LONGA'], l4: 'Marca', d4: ['GEDORE', 'TRAMONTINA PRO', 'BELZER', 'STAHLWILLE'] },
+                { base: 'COLA / SELANTE', cat: 'Ferramentas', l1: 'Tipo', d1: ['TRAVA ROSCA', 'VEDA JUNTA', 'SILICONE ACÉTICO', 'SILICONE NEUTRO', 'INSTANTÂNEA (CIANOACRILATO)', 'PU40'], l2: 'Código / Cor', d2: ['242 AZUL', '271 VERMELHO', 'TRANSPARENTE', 'BRANCO', 'CINZA'], l3: 'Embalagem', d3: ['10G', '50G', '280G', '300ML'], l4: 'Marca', d4: ['LOCTITE', 'TEKBOND', 'SIKAFLEX'] }
+            ],
+            producao: [
+                { base: 'ÁLCOOL', cat: 'Higienização', l1: 'Concentração', d1: ['70% LÍQUIDO', '70% GEL', '92,8%', 'ISOPROPÍLICO'], l2: 'Embalagem', d2: ['FRASCO 1L', 'GALÃO 5L', 'BOMBONA 20L', 'BOMBONA 50L'], l3: 'Uso', d3: ['SANITIZAÇÃO', 'LABORATÓRIO'], l4: 'Marca / Grau', d4: ['GRAU FARMACÊUTICO', 'HOSPITALAR'] },
+                { base: 'FRASCO', cat: 'Embalagens', l1: 'Tipo', d1: ['PEAD', 'PET', 'VIDRO ÂMBAR', 'BORRIFADOR'], l2: 'Volume', d2: ['250ML', '500ML', '1L', '2L', '5L'], l3: 'Cor / Gargalo', d3: ['BRANCO', 'NATURAL', 'ROSCA 28MM', 'ROSCA 42MM'], l4: 'Extra', d4: ['COM TAMPA', 'ESTÉRIL'] },
+                { base: 'BOMBONA', cat: 'Embalagens', l1: 'Tipo', d1: ['EMPILHÁVEL', 'BOCA LARGA', 'HOMOLOGADA ONU'], l2: 'Volume', d2: ['5L', '10L', '20L', '25L', '50L'], l3: 'Cor', d3: ['BRANCA', 'AZUL', 'NATURAL'], l4: 'Extra', d4: ['COM TAMPA LACRE', 'COM RESPIRO'] },
+                { base: 'TAMPA', cat: 'Embalagens', l1: 'Tipo', d1: ['COM LACRE', 'COM RESPIRO (VALVULADA)', 'SELO INDUÇÃO', 'ROSCA'], l2: 'Medida', d2: ['28MM', '38MM', '42MM', '50MM', '63MM'], l3: 'Cor', d3: ['VERDE', 'BRANCA', 'PRETA', 'AZUL'], l4: 'Material', d4: ['PP', 'PEAD'] },
+                { base: 'RÓTULO / ETIQUETA', cat: 'Embalagens', l1: 'Tipo', d1: ['ADESIVO BOPP', 'TÉRMICO', 'COUCHÊ', 'IDENTIFICAÇÃO LOTE'], l2: 'Dimensão', d2: ['100X50MM', '100X150MM', '60X40MM', 'FRASCO 1L', 'GALÃO 5L'], l3: 'Produto', d3: ['BIOTROP PADRÃO', 'BRANCO'], l4: 'Apresentação', d4: ['ROLO 1000 UN', 'ROLO 500 UN'] },
+                { base: 'CAIXA DE PAPELÃO', cat: 'Embalagens', l1: 'Aplicação', d1: ['12X1L', '4X5L', '20X500ML', 'EXPEDIÇÃO'], l2: 'Onda / Resist.', d2: ['ONDA BC (DUPLA)', 'ONDA B (SIMPLES)'], l3: 'Impressão', d3: ['PERSONALIZADA BIOTROP', 'LISA PARDA'], l4: 'Extra', d4: ['COM COLMEIA', 'REFORÇADA'] },
+                { base: 'LUVA', cat: 'EPIs', l1: 'Tipo', d1: ['NITRÍLICA DESCARTÁVEL', 'LÁTEX', 'TÉRMICA', 'PIGMENTADA', 'VAQUETA'], l2: 'Tamanho', d2: ['P', 'M', 'G', 'GG'], l3: 'Cor / Extra', d3: ['AZUL SEM PÓ', 'PRETA', 'CANO LONGO'], l4: 'Apresentação', d4: ['CAIXA 100 UN', 'PAR'] },
+                { base: 'MÁSCARA', cat: 'EPIs', l1: 'Tipo', d1: ['DESCARTÁVEL TRIPLA', 'PFF2 / N95', 'SEMI-FACIAL'], l2: 'Fixação', d2: ['COM ELÁSTICO', 'COM VÁLVULA'], l3: 'Cor', d3: ['BRANCA', 'AZUL'], l4: 'Apresentação', d4: ['CAIXA 50 UN', 'UNIDADE'] },
+                { base: 'TOUCA / AVENTAL', cat: 'EPIs', l1: 'Tipo', d1: ['TOUCA SANFONADA TNT', 'AVENTAL PVC', 'AVENTAL DESCARTÁVEL', 'PROPÉ'], l2: 'Tamanho / Cor', d2: ['BRANCA', 'AZUL', '120X70CM'], l3: 'Gramatura', d3: ['20G', '30G', 'IMPERMEÁVEL'], l4: 'Apresentação', d4: ['PACOTE 100 UN', 'UNIDADE'] },
+                { base: 'SANITIZANTE / DETERGENTE', cat: 'Higienização', l1: 'Tipo', d1: ['DETERGENTE NEUTRO', 'DETERGENTE ALCALINO', 'ÁCIDO PERACÉTICO', 'HIPOCLORITO', 'QUATERNÁRIO AMÔNIO'], l2: 'Embalagem', d2: ['FRASCO 1L', 'GALÃO 5L', 'BOMBONA 20L', 'BOMBONA 50L'], l3: 'Uso', d3: ['CIP', 'BANCADA', 'PISO'], l4: 'Marca', d4: ['ECOLAB', 'KALYCLEAN', 'DIVERSEY'] },
+                { base: 'FILME STRETCH / FITA', cat: 'Embalagens', l1: 'Tipo', d1: ['FILME STRETCH MANUAL', 'FITA ADESIVA TRANSPARENTE', 'FITA PERSONALIZADA BIOTROP'], l2: 'Medida', d2: ['500MM X 25MICRA', '48MM X 100M', '48MM X 50M'], l3: 'Cor', d3: ['TRANSPARENTE', 'PRETO', 'MARROM'], l4: 'Apresentação', d4: ['BOBINA', 'ROLO'] }
+            ]
+        };
+
+        function populateStandardBaseSelect(filterText = '') {
+            const select = document.getElementById('stdBaseSelect');
+            if (!select) return;
+            const currentVal = select.value;
+            const list = STANDARD_CATALOG[state.sector] || STANDARD_CATALOG.manutencao;
+            const term = filterText.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+            const filtered = list.filter(item => {
+                if (!term) return true;
+                const hay = `${item.base} ${item.cat} ${(item.d1 || []).join(' ')}`.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+                return hay.includes(term);
+            });
+
+            select.innerHTML = `<option value="">-- 1º Escolha o Tipo de Peça (${filtered.length}) --</option>` +
+                filtered.map(item => `<option value="${item.base}">${item.base} (${item.cat})</option>`).join('') +
+                `<option value="__OUTRO__">✏️ OUTRO (ESPECÍFICO - DESCREVER SEGUINDO PADRÃO)</option>`;
+
+            if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function updateStandardFieldOptions(baseValue) {
+            const list = STANDARD_CATALOG[state.sector] || STANDARD_CATALOG.manutencao;
+            const customWrap = document.getElementById('stdCustomBaseWrap');
+            const isOther = baseValue === '__OUTRO__';
+            customWrap.classList.toggle('hidden', !isOther);
+
+            const cfg = list.find(i => i.base === baseValue);
+
+            const setDatalist = (dlId, items) => {
+                const dl = document.getElementById(dlId);
+                if (dl) dl.innerHTML = (items || []).map(v => `<option value="${v}">`).join('');
+            };
+
+            if (cfg) {
+                document.getElementById('lblStdAttr1').textContent = cfg.l1;
+                document.getElementById('lblStdAttr2').textContent = cfg.l2;
+                document.getElementById('lblStdAttr3').textContent = cfg.l3;
+                document.getElementById('lblStdAttr4').textContent = cfg.l4;
+                document.getElementById('stdAttr1').placeholder = cfg.d1[0] ? `Ex: ${cfg.d1[0]}` : '';
+                document.getElementById('stdAttr2').placeholder = cfg.d2[0] ? `Ex: ${cfg.d2[0]}` : '';
+                document.getElementById('stdAttr3').placeholder = cfg.d3[0] ? `Ex: ${cfg.d3[0]}` : '';
+                document.getElementById('stdAttr4').placeholder = cfg.d4[0] ? `Ex: ${cfg.d4[0]}` : '';
+                setDatalist('dlStdAttr1', cfg.d1);
+                setDatalist('dlStdAttr2', cfg.d2);
+                setDatalist('dlStdAttr3', cfg.d3);
+                setDatalist('dlStdAttr4', cfg.d4);
+
+                // Sugere automaticamente a categoria correta
+                const catSelect = document.getElementById('formCategoria');
+                if (catSelect && cfg.cat && Array.from(catSelect.options).some(o => o.value === cfg.cat)) {
+                    catSelect.value = cfg.cat;
+                }
+            } else {
+                document.getElementById('lblStdAttr1').textContent = 'Tipo / Formato';
+                document.getElementById('lblStdAttr2').textContent = 'Bitola / Tensão';
+                document.getElementById('lblStdAttr3').textContent = 'Medida / Comp.';
+                document.getElementById('lblStdAttr4').textContent = 'Material / Marca';
+                setDatalist('dlStdAttr1', ['SEXTAVADO', 'ALLEN', 'RETA', 'CURVA', 'DIGITAL', 'MANUAL']);
+                setDatalist('dlStdAttr2', ['M4', 'M5', 'M6', 'M8', 'M10', 'M12', '24VDC', '220V', '1/4" BSP']);
+                setDatalist('dlStdAttr3', ['X10MM', 'X20MM', 'X30MM', 'X50MM', '100MM']);
+                setDatalist('dlStdAttr4', ['INOX 304', 'INOX 316', 'AÇO CARBONO', 'LATÃO', 'NYLON', 'PVC']);
+            }
+        }
+
+        function assembleStandardName() {
+            const baseSel = document.getElementById('stdBaseSelect').value;
+            const baseName = baseSel === '__OUTRO__'
+                ? document.getElementById('stdCustomBase').value.trim().toUpperCase()
+                : baseSel.trim().toUpperCase();
+
+            const a1 = document.getElementById('stdAttr1').value.trim().toUpperCase();
+            const a2 = document.getElementById('stdAttr2').value.trim().toUpperCase();
+            const a3 = document.getElementById('stdAttr3').value.trim().toUpperCase();
+            const a4 = document.getElementById('stdAttr4').value.trim().toUpperCase();
+
+            const parts = [baseName, a1, a2, a3, a4].filter(Boolean);
+            if (parts.length > 0) {
+                document.getElementById('formNome').value = parts.join(' ').replace(/\s+/g, ' ');
+                const specsParts = [a2, a3, a4].filter(Boolean);
+                if (specsParts.length > 0 && !document.getElementById('formItemId').value) {
+                    document.getElementById('formSpecs').value = specsParts.join(' • ');
+                }
+            }
+        }
+
+        window.resetNameBuilder = () => {
+            document.getElementById('stdBaseFilter').value = '';
+            populateStandardBaseSelect('');
+            document.getElementById('stdBaseSelect').value = '';
+            document.getElementById('stdCustomBase').value = '';
+            document.getElementById('stdCustomBaseWrap').classList.add('hidden');
+            document.getElementById('stdAttr1').value = '';
+            document.getElementById('stdAttr2').value = '';
+            document.getElementById('stdAttr3').value = '';
+            document.getElementById('stdAttr4').value = '';
+            updateStandardFieldOptions('');
         };
 
         let state = {
@@ -1121,6 +1429,8 @@
             const selectCat = document.getElementById('formCategoria');
             selectCat.innerHTML = `<option value="">Selecione...</option>` +
                 Object.entries(cfg.categories).map(([key, val]) => `<option value="${key}">${val.name}</option>`).join('');
+
+            populateStandardBaseSelect('');
         }
 
         // ===================================================================
@@ -1864,13 +2174,67 @@
         };
 
         window.downloadQRImage = () => {
-            const img = document.querySelector('#qrcodeCanvas img') || document.querySelector('#qrcodeCanvas canvas');
-            if (!img) return;
+            const canvas = document.querySelector('#qrcodeCanvas canvas');
+            const img = document.querySelector('#qrcodeCanvas img');
+            const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : '');
+            if (!dataUrl) return;
             const link = document.createElement('a');
             link.download = `Etiqueta_${currentLabelCode}.png`;
-            link.href = img.src || img.toDataURL("image/png");
+            link.href = dataUrl;
             link.click();
         };
+
+        // Impressão corrigida: gera imagem PNG nítida do QR dentro de container exclusivo (1 única página inteira!)
+        window.printQRLabel = () => {
+            const canvas = document.querySelector('#qrcodeCanvas canvas');
+            const imgEl = document.querySelector('#qrcodeCanvas img');
+            const qrDataUrl = canvas ? canvas.toDataURL("image/png") : (imgEl ? imgEl.src : '');
+
+            if (!qrDataUrl) {
+                alert("Aguarde o QR Code carregar para imprimir.");
+                return;
+            }
+
+            const printContainer = document.getElementById('printOnlyContainer');
+            const headerSector = document.getElementById('labelHeaderSector').textContent;
+            const categoria = document.getElementById('labelCategoria').textContent;
+            const codigo = document.getElementById('labelCodigoMan').textContent;
+            const nome = document.getElementById('labelNomeItem').textContent;
+            const specs = document.getElementById('labelSpecsItem').textContent;
+            const local = document.getElementById('labelLocalItem').textContent;
+
+            printContainer.innerHTML = `
+                <div class="print-label-card">
+                    <div class="print-label-header">
+                        <span>${headerSector}</span>
+                        <span>${categoria}</span>
+                    </div>
+                    <img id="tempPrintQrImg" class="print-qr-img" src="${qrDataUrl}" alt="QR Code ${codigo}" />
+                    <div class="print-code">${codigo}</div>
+                    <div class="print-name">${nome}</div>
+                    ${specs ? `<div class="print-specs">${specs}</div>` : ''}
+                    <div class="print-local">📍 ${local}</div>
+                </div>
+            `;
+
+            const tempImg = document.getElementById('tempPrintQrImg');
+            const triggerPrint = () => {
+                setTimeout(() => {
+                    window.print();
+                }, 120);
+            };
+
+            if (tempImg.complete) {
+                triggerPrint();
+            } else {
+                tempImg.onload = triggerPrint;
+            }
+        };
+
+        window.addEventListener('afterprint', () => {
+            const printContainer = document.getElementById('printOnlyContainer');
+            if (printContainer) printContainer.innerHTML = '';
+        });
 
         // ===================================================================
         // 9. CRUD MULTI-SETOR E INTEGRAÇÃO DYNAMICS
@@ -1919,6 +2283,18 @@
         };
 
         function setupEventListeners() {
+            // Listeners do Padronizador de Nomes
+            document.getElementById('stdBaseFilter').addEventListener('input', (e) => {
+                populateStandardBaseSelect(e.target.value);
+            });
+            document.getElementById('stdBaseSelect').addEventListener('change', (e) => {
+                updateStandardFieldOptions(e.target.value);
+                assembleStandardName();
+            });
+            ['stdCustomBase', 'stdAttr1', 'stdAttr2', 'stdAttr3', 'stdAttr4'].forEach(id => {
+                document.getElementById(id).addEventListener('input', assembleStandardName);
+            });
+
             document.getElementById('searchInput').addEventListener('input', (e) => {
                 state.searchTerm = e.target.value;
                 document.getElementById('clearSearchBtn').classList.toggle('hidden', !e.target.value);
@@ -2035,7 +2411,7 @@
                 const tbi = document.getElementById('formTbi').value.trim().toUpperCase();
 
                 const dados = {
-                    nome: document.getElementById('formNome').value.trim(),
+                    nome: document.getElementById('formNome').value.trim().toUpperCase(),
                     codigo: cleanCode,
                     categoria: document.getElementById('formCategoria').value,
                     especificacao: document.getElementById('formSpecs').value.trim(),
@@ -2094,46 +2470,190 @@
                 }
             });
 
+            // ===================================================================
+            // IMPORTADOR INTELIGENTE DE PLANILHAS EXCEL (MULTI-ABAS + AUTO-CABEÇALHO)
+            // ===================================================================
+            function normalizeHeaderKey(str) {
+                return String(str || '')
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9]+/g, ' ')
+                    .trim();
+            }
+
+            function mapSheetNameToCategory(sheetName, itemName) {
+                const s = normalizeHeaderKey(sheetName);
+                const validCats = Object.keys(getActiveSectorConfig().categories);
+                if (state.sector === 'manutencao') {
+                    // Se o item for parafuso/porca/arruela mesmo na aba Mecânicos, classifica como Fixação
+                    if (/PARAFUSO|PORCA|ARRUELA|ALLEN|CONICO|CÔNICO|REBITE|ABRACADEIRA|CHUMBADOR/i.test(itemName)) return 'Fixação';
+                    if (s.includes('eletric')) return 'Elétrica';
+                    if (s.includes('pneumat')) return 'Pneumática';
+                    if (s.includes('eletronic')) return 'Eletrônica';
+                    if (s.includes('fixac')) return 'Fixação';
+                    if (s.includes('ferrament')) return 'Ferramentas';
+                    if (s.includes('mecanic')) return 'Mecânica';
+                } else {
+                    if (s.includes('embalag')) return 'Embalagens';
+                    if (s.includes('insumo')) return 'Insumos';
+                    if (s.includes('epi')) return 'EPIs';
+                    if (s.includes('higien') || s.includes('limp')) return 'Higienização';
+                    if (s.includes('utensil')) return 'Utensílios';
+                }
+                const guessed = guessCategoryFromName(itemName);
+                return validCats.includes(guessed) ? guessed : validCats[0];
+            }
+
+            function parseSmartExcelWorkbook(workbook) {
+                const parsedItems = [];
+                const sheetsRead = [];
+
+                const NAME_KEYS = ['peca', 'nome', 'descricao', 'descricao do item', 'descricao do material', 'item', 'produto', 'material', 'nome do produto', 'descricao peca'];
+                const CODE_KEYS = ['cod man', 'codman', 'codigo', 'codigo ucg man', 'codigo man', 'codigo ucg', 'man', 'ucg', 'sku', 'numero do item', 'part number', 'pn'];
+                const QTY_KEYS = ['quantidade', 'qtd', 'qtd atual', 'qtde', 'estoque', 'saldo', 'quant'];
+                const MIN_KEYS = ['qtd minima', 'estoque minimo', 'minima', 'minimo', 'min', 'qtd min'];
+                const CAT_KEYS = ['categoria', 'familia', 'grupo', 'tipo'];
+                const SPEC_KEYS = ['especificacao', 'especificacoes', 'detalhes', 'marca', 'modelo', 'medida'];
+                const LOCAL_KEYS = ['localizacao', 'local', 'endereco', 'prateleira', 'gaveta', 'caixa', 'armario'];
+                const APP_KEYS = ['aplicacao', 'aplicacao linha', 'maquina', 'equipamento', 'setor', 'linha'];
+                const UNIT_KEYS = ['unidade', 'und', 'un', 'u m', 'um'];
+                const ME_KEYS = ['me', 'n me', 'numero me'];
+                const TBI_KEYS = ['tbi', 'n tbi', 'numero tbi'];
+
+                const findColIndex = (headers, candidates) => {
+                    for (const cand of candidates) {
+                        const exact = headers.indexOf(cand);
+                        if (exact !== -1) return exact;
+                    }
+                    for (let i = 0; i < headers.length; i++) {
+                        if (!headers[i]) continue;
+                        if (candidates.some(c => headers[i].includes(c))) return i;
+                    }
+                    return -1;
+                };
+
+                for (const sheetName of workbook.SheetNames) {
+                    const sheet = workbook.Sheets[sheetName];
+                    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+                    if (!matrix || matrix.length < 2) continue;
+
+                    // Detecta automaticamente em qual linha está o cabeçalho (pula títulos mesclados na linha 1!)
+                    let headerRowIdx = -1;
+                    let normHeaders = [];
+                    for (let r = 0; r < Math.min(matrix.length, 10); r++) {
+                        const rowNorm = matrix[r].map(cell => normalizeHeaderKey(cell));
+                        const hasName = findColIndex(rowNorm, NAME_KEYS) !== -1;
+                        const hasQtyOrCode = findColIndex(rowNorm, QTY_KEYS) !== -1 || findColIndex(rowNorm, CODE_KEYS) !== -1;
+                        if (hasName && hasQtyOrCode) {
+                            headerRowIdx = r;
+                            normHeaders = rowNorm;
+                            break;
+                        }
+                    }
+                    if (headerRowIdx === -1) continue;
+
+                    const idxName = findColIndex(normHeaders, NAME_KEYS);
+                    const idxCode = findColIndex(normHeaders, CODE_KEYS);
+                    const idxQty = findColIndex(normHeaders, QTY_KEYS);
+                    const idxMin = findColIndex(normHeaders, MIN_KEYS);
+                    const idxCat = findColIndex(normHeaders, CAT_KEYS);
+                    const idxSpec = findColIndex(normHeaders, SPEC_KEYS);
+                    const idxLocal = findColIndex(normHeaders, LOCAL_KEYS);
+                    const idxApp = findColIndex(normHeaders, APP_KEYS);
+                    const idxUnit = findColIndex(normHeaders, UNIT_KEYS);
+                    const idxMe = findColIndex(normHeaders, ME_KEYS);
+                    const idxTbi = findColIndex(normHeaders, TBI_KEYS);
+
+                    let countInSheet = 0;
+                    for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+                        const row = matrix[r];
+                        const rawName = String(idxName !== -1 ? row[idxName] : '').trim();
+                        if (!rawName || rawName === '-' || rawName.toLowerCase() === 'total') continue;
+
+                        const rawCode = String(idxCode !== -1 ? row[idxCode] : '').trim().toUpperCase().replace(/\s+/g, '');
+                        const rawCat = String(idxCat !== -1 ? row[idxCat] : '').trim();
+                        const validCats = Object.keys(getActiveSectorConfig().categories);
+                        const matchedCat = validCats.find(c => normalizeHeaderKey(c) === normalizeHeaderKey(rawCat)) || mapSheetNameToCategory(sheetName, rawName);
+
+                        const parsedQty = parseInt(String(idxQty !== -1 ? row[idxQty] : '0').replace(/[^0-9-]/g, '')) || 0;
+                        const parsedMin = idxMin !== -1 && String(row[idxMin]).trim() !== ''
+                            ? (parseInt(String(row[idxMin]).replace(/[^0-9]/g, '')) || 0)
+                            : 2;
+
+                        parsedItems.push({
+                            nome: rawName.toUpperCase(),
+                            codigo: rawCode && rawCode !== 'UNDEFINED' ? rawCode : '-',
+                            categoria: matchedCat,
+                            especificacao: String(idxSpec !== -1 ? row[idxSpec] : '').trim(),
+                            aplicacao: String(idxApp !== -1 ? row[idxApp] : '').trim() || '-',
+                            localizacao: String(idxLocal !== -1 ? row[idxLocal] : '').trim() || 'A Definir',
+                            quantidade: Math.max(0, parsedQty),
+                            quantidadeMinima: Math.max(0, parsedMin),
+                            unidade: String(idxUnit !== -1 ? row[idxUnit] : '').trim().toLowerCase() || 'un',
+                            numeroMe: String(idxMe !== -1 ? row[idxMe] : '').trim().toUpperCase(),
+                            numeroTbi: String(idxTbi !== -1 ? row[idxTbi] : '').trim().toUpperCase()
+                        });
+                        countInSheet++;
+                    }
+                    if (countInSheet > 0) sheetsRead.push(`${sheetName} (${countInSheet})`);
+                }
+                return { parsedItems, sheetsRead };
+            }
+
             document.getElementById('excelUpload').addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
                 const cfg = getActiveSectorConfig();
                 const reader = new FileReader();
                 reader.onload = async (event) => {
-                    const data = new Uint8Array(event.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const itemsExcel = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-                    if (itemsExcel.length === 0) return alert("Planilha vazia.");
+                    try {
+                        const data = new Uint8Array(event.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
 
-                    if (itemsExcel.length > 500 && itemsExcel[0]['Número do item']) {
-                        alert("Carregue a planilha geral do Dynamics na aba 'Catálogo ERP'.");
+                        // Verifica se é a planilha gigante do Dynamics
+                        const firstRows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                        if (firstRows.length > 500 && firstRows[0] && firstRows[0]['Número do item']) {
+                            alert("Esta é a planilha geral do Dynamics! Carregue-a na aba 'Catálogo ERP'.");
+                            e.target.value = '';
+                            return;
+                        }
+
+                        const { parsedItems, sheetsRead } = parseSmartExcelWorkbook(workbook);
+                        if (parsedItems.length === 0) {
+                            alert("Nenhum item válido encontrado.\n\nDica: Clique em 'Baixar Modelo (.xlsx)' para ver o formato exato das colunas (Nome/Peça, Código, Quantidade, Localização...).");
+                            e.target.value = '';
+                            return;
+                        }
+
+                        const sample = parsedItems.slice(0, 3).map(i => `• [${i.codigo}] ${i.nome} — Qtd: ${i.quantidade} (${i.categoria})`).join('\n');
+                        const msg = `Planilha lida com sucesso!\n\nAbas identificadas: ${sheetsRead.join(', ')}\nTotal de itens válidos: ${parsedItems.length}\n\nPrévia dos primeiros itens:\n${sample}\n\nConfirmar importação para ${cfg.title}?`;
+
+                        if (!confirm(msg)) {
+                            e.target.value = '';
+                            return;
+                        }
+
+                        let imported = 0;
+                        for (const item of parsedItems) {
+                            try {
+                                await addDoc(collection(db, cfg.stockCollection), {
+                                    ...item,
+                                    statusCompra: (item.numeroMe || item.numeroTbi) ? 'em_compra' : 'normal',
+                                    periodicidadeDias: 0,
+                                    ultimaCompraData: ''
+                                });
+                                imported++;
+                            } catch {}
+                        }
+                        alert(`Importação concluída! ${imported} itens foram cadastrados corretamente em ${cfg.title}.`);
+                    } catch (err) {
+                        console.error(err);
+                        alert("Erro ao ler o arquivo Excel. Verifique se o arquivo não está corrompido.");
+                    } finally {
                         e.target.value = '';
-                        return;
                     }
-
-                    if (!confirm(`Importar ${itemsExcel.length} itens para ${cfg.title}?`)) return e.target.value = '';
-
-                    for (const row of itemsExcel) {
-                        try {
-                            const rawCode = String(row['UCG'] || row['MAN'] || row['Código'] || row['Codigo'] || row['SKU'] || '').trim().toUpperCase().replace(/\s+/g, '');
-                            const nome = row['Nome'] || row['NOME'] || row['Descrição'] || 'Sem nome';
-                            await addDoc(collection(db, cfg.stockCollection), {
-                                nome,
-                                codigo: rawCode || '-',
-                                categoria: row['Categoria'] || guessCategoryFromName(nome),
-                                especificacao: row['Especificação'] || row['Especificacao'] || '',
-                                aplicacao: row['Aplicação'] || row['Aplicacao'] || row['Setor'] || '-',
-                                localizacao: row['Localização'] || row['Localizacao'] || 'A Definir',
-                                quantidade: parseInt(row['Quantidade']) || parseInt(row['Qtd Atual']) || 0,
-                                quantidadeMinima: parseInt(row['Qtd Mínima']) || parseInt(row['Minima']) || 2,
-                                unidade: row['Unidade'] || row['UND'] || 'un',
-                                numeroMe: String(row['ME'] || '').trim(),
-                                numeroTbi: String(row['TBI'] || '').trim()
-                            });
-                        } catch {}
-                    }
-                    alert(`Importação concluída!`);
-                    e.target.value = '';
                 };
                 reader.readAsArrayBuffer(file);
             });
@@ -2155,7 +2675,65 @@
             setTimeout(() => document.getElementById('formLocal').focus(), 150);
         };
 
-        // 10. EXPORTAÇÃO PARA EXCEL (INCLUINDO ME, TBI E PERIODICIDADE)
+        // 10. BAIXAR PLANILHA MODELO (.XLSX) + EXPORTAÇÃO PARA EXCEL
+        window.downloadExcelTemplate = () => {
+            const cfg = getActiveSectorConfig();
+            const exemplos = state.sector === 'manutencao'
+                ? [
+                    {
+                        "Código": "MAN5263",
+                        "Nome": "PARAFUSO ALLEN M5 X20MM INOX 304",
+                        "Categoria": "Fixação",
+                        "Especificação": "M5 x 20mm • Inox 304",
+                        "Localização": "Corredor A > Estante 2 > Gaveta 05",
+                        "Quantidade": 50,
+                        "Qtd Mínima": 10,
+                        "Unidade": "un",
+                        "Aplicação": "Uso Geral",
+                        "ME": "",
+                        "TBI": ""
+                    },
+                    {
+                        "Código": "MAN2427",
+                        "Nome": "CONECTOR WAGO 2,5MM² 3 VIAS",
+                        "Categoria": "Elétrica",
+                        "Especificação": "2,5mm² • 32A",
+                        "Localização": "Armário Elétrica > Caixa 03",
+                        "Quantidade": 48,
+                        "Qtd Mínima": 15,
+                        "Unidade": "un",
+                        "Aplicação": "Painéis",
+                        "ME": "",
+                        "TBI": ""
+                    }
+                ]
+                : [
+                    {
+                        "Código": "UCG0211",
+                        "Nome": "ÁLCOOL 70% LÍQUIDO GALÃO 5L",
+                        "Categoria": "Higienização",
+                        "Especificação": "Galão 5L • Sanitização",
+                        "Localização": "Armário Anti-Fogo Produção",
+                        "Quantidade": 12,
+                        "Qtd Mínima": 4,
+                        "Unidade": "un",
+                        "Aplicação": "Sala de Inoculação",
+                        "ME": "",
+                        "TBI": ""
+                    }
+                ];
+
+            const ws = XLSX.utils.json_to_sheet(exemplos);
+            ws['!cols'] = [
+                { wch: 14 }, { wch: 38 }, { wch: 16 }, { wch: 24 },
+                { wch: 32 }, { wch: 12 }, { wch: 12 }, { wch: 10 },
+                { wch: 18 }, { wch: 12 }, { wch: 12 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, `Modelo_${cfg.title}`);
+            XLSX.writeFile(wb, `Modelo_Importacao_${cfg.title}_Biotrop.xlsx`);
+        };
+
         window.exportToExcel = () => {
             if (state.inventory.length === 0) return alert("Não há dados para exportar.");
             const cfg = getActiveSectorConfig();
@@ -2243,6 +2821,7 @@
         window.openAddModal = () => {
             const cfg = getActiveSectorConfig();
             document.getElementById('addItemForm').reset();
+            window.resetNameBuilder();
             document.getElementById('formItemId').value = "";
             document.getElementById('modalDynamicsLookup').value = "";
             document.getElementById('modalDynamicsDropdown').classList.add('hidden');
@@ -2257,6 +2836,7 @@
             const item = state.inventory.find(i => i.id === id);
             if (!item) return;
             const cfg = getActiveSectorConfig();
+            window.resetNameBuilder();
             document.getElementById('formItemId').value = id;
             document.getElementById('formNome').value = item.nome || '';
             document.getElementById('formCodigo').value = item.codigoLimpo || '';
